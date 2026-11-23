@@ -1,11 +1,19 @@
 import axios from 'axios';
+import { AUTH_TOKEN_KEY } from './authStorage.js';
 
-const baseURL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(
-  /\/+$/,
-  '',
-);
+const baseURL = (
+  import.meta.env.VITE_API_URL || 'http://localhost:3000'
+).replace(/\/+$/, '');
 
 export const api = axios.create({ baseURL });
+
+api.interceptors.request.use((config) => {
+  const token = window.localStorage.getItem(AUTH_TOKEN_KEY);
+  if (token) {
+    config.headers.set('Authorization', `Bearer ${token}`);
+  }
+  return config;
+});
 
 export function getErrorMessage(error) {
   if (axios.isAxiosError(error)) {
@@ -17,9 +25,9 @@ export function getErrorMessage(error) {
       return message;
     }
     if (!error.response) {
-      return `The catalog API could not be reached at ${baseURL}. Check that the NestJS server is running.`;
+      return `The API could not be reached at ${baseURL}. Check that the NestJS server is running.`;
     }
   }
 
-  return 'Something went wrong while loading the catalog. Please try again.';
+  return 'Something went wrong while communicating with the API. Please try again.';
 }

@@ -13,13 +13,15 @@ enum Role {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  password  String?
-  role      Role     @default(PATRON)
-  createdAt DateTime @default(now())
-  reviews   Review[]
+  id               String            @id @default(cuid())
+  name             String
+  email            String            @unique
+  password         String?
+  role             Role              @default(PATRON)
+  createdAt        DateTime          @default(now())
+  reviews          Review[]
+  readingListItems ReadingListItem[]
+  borrowings       Borrowing[]
 }
 
 model Genre {
@@ -30,19 +32,48 @@ model Genre {
 }
 
 model Book {
-  id            String   @id @default(cuid())
-  title         String
-  author        String
-  description   String   @default("")
-  isbn          String   @unique
-  totalCopies   Int      @default(1)
-  publishedYear Int?
-  genreId       String
-  genre         Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict)
-  createdAt     DateTime @default(now())
-  reviews       Review[]
+  id               String            @id @default(cuid())
+  title            String
+  author           String
+  description      String            @default("")
+  isbn             String            @unique
+  totalCopies      Int               @default(1)
+  availableCopies  Int               @default(1)
+  publishedYear    Int?
+  genreId          String
+  genre            Genre             @relation(fields: [genreId], references: [id], onDelete: Restrict)
+  createdAt        DateTime          @default(now())
+  reviews          Review[]
+  readingListItems ReadingListItem[]
+  borrowings       Borrowing[]
 
   @@index([genreId])
+}
+
+model ReadingListItem {
+  id        String   @id @default(cuid())
+  userId    String
+  bookId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])
+  @@index([bookId])
+}
+
+model Borrowing {
+  id         String    @id @default(cuid())
+  userId     String
+  bookId     String
+  borrowedAt DateTime  @default(now())
+  dueAt      DateTime
+  returnedAt DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book       Book      @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@index([userId, returnedAt])
+  @@index([bookId, returnedAt])
 }
 
 model Review {

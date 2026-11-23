@@ -67,3 +67,17 @@ npm run dev --prefix client
 
 Open the Vite URL printed in the terminal. The catalog searches by title or
 author, filters by genre, and opens each book at `/books/:id`.
+
+The client also provides account registration and login, a member-only reading
+list and borrowed-books page, a profile page, a librarian catalog-management
+page, and a protected study-space request form. Reading lists and loans are
+stored per account in PostgreSQL. Members may borrow one copy of a title for
+seven days; return it before borrowing that title again. Profile deletion is
+blocked while loans are active and removes the account's related data. The
+study-space form is UI-only until a booking API is added. The JWT is stored in
+localStorage for this learning milestone and sent as a bearer token for
+authenticated API requests.
+
+The API enforces librarian-only book creation, updates, and deletion. Member
+reading-list, borrowing, and return endpoints derive the owner from the
+authenticated JWT rather than accepting a client-supplied user ID.
