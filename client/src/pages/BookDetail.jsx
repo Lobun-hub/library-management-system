@@ -9,7 +9,7 @@ import { useReadingList } from '../hooks/useReadingList.js';
 function BookDetail() {
   const { id } = useParams();
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, loading: authLoading, error: authError } = useAuth();
   const {
     readingList,
     addBook,
@@ -210,15 +210,30 @@ function BookDetail() {
                     </button>
                   )}
                 </>
-              ) : !user ? (
-                <Link
-                  className="button button-outline detail-reading-list"
-                  state={{ from: location }}
-                  to="/login"
-                >
-                  Log in to borrow or save
-                </Link>
-              ) : user.role === 'LIBRARIAN' ? (
+              ) : !user && !authLoading && !authError ? (
+                <>
+                  <button
+                    className="button button-outline detail-reading-list"
+                    aria-pressed={Boolean(isSaved)}
+                    disabled={readingListLoading}
+                    onClick={() =>
+                      isSaved ? removeBook(book.id) : addBook(book)
+                    }
+                    type="button"
+                  >
+                    {isSaved
+                      ? 'Remove from reading list'
+                      : 'Add to reading list'}
+                  </button>
+                  <Link
+                    className="button button-dark detail-browse"
+                    state={{ from: location }}
+                    to="/login"
+                  >
+                    Log in to borrow
+                  </Link>
+                </>
+              ) : user?.role === 'LIBRARIAN' ? (
                 <Link
                   className="button button-outline detail-reading-list"
                   to="/admin/books"

@@ -3,7 +3,7 @@ import { useAuth } from '../hooks/useAuth.js';
 import { useReadingList } from '../hooks/useReadingList.js';
 
 function SiteHeader() {
-  const { user, loading, signOut } = useAuth();
+  const { user, loading, error: authError, signOut } = useAuth();
   const { readingList } = useReadingList();
   const isPatron = user?.role === 'PATRON';
   const isLibrarian = user?.role === 'LIBRARIAN';
@@ -48,12 +48,6 @@ function SiteHeader() {
           {isPatron && (
             <>
               <NavLink
-                to="/reading-list"
-                className={({ isActive }) => (isActive ? 'active' : '')}
-              >
-                Reading list ({readingList.length})
-              </NavLink>
-              <NavLink
                 to="/borrowed-books"
                 className={({ isActive }) => (isActive ? 'active' : '')}
               >
@@ -66,6 +60,14 @@ function SiteHeader() {
                 Study space
               </NavLink>
             </>
+          )}
+          {(isPatron || (!user && !loading && !authError)) && (
+            <NavLink
+              to="/reading-list"
+              className={({ isActive }) => (isActive ? 'active' : '')}
+            >
+              Reading list ({readingList.length})
+            </NavLink>
           )}
           {user && (
             <NavLink

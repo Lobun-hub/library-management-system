@@ -48,9 +48,17 @@ function BookCard({ book }) {
           {isSaved ? 'Remove from list' : 'Add to reading list'}
         </button>
       ) : !user && !authLoading && !authError ? (
-        <Link className="reading-list-toggle" to="/login">
-          Log in to save
-        </Link>
+        <button
+          className={
+            isSaved ? 'reading-list-toggle saved' : 'reading-list-toggle'
+          }
+          aria-pressed={isSaved}
+          disabled={listLoading}
+          onClick={() => (isSaved ? removeBook(book.id) : addBook(book))}
+          type="button"
+        >
+          {isSaved ? 'Remove from list' : 'Add to reading list'}
+        </button>
       ) : null}
     </article>
   );

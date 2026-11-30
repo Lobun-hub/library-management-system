@@ -7,10 +7,12 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
+    "prebuild": "npm run db:generate --prefix ..",
     "build": "nest build",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
+    "prestart:dev": "npm run db:generate --prefix ..",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",

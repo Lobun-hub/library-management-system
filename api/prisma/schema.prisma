@@ -22,6 +22,7 @@ model User {
   reviews          Review[]
   readingListItems ReadingListItem[]
   borrowings       Borrowing[]
+  spaceBookings    SpaceBooking[]
 }
 
 model Genre {
@@ -74,6 +75,20 @@ model Borrowing {
 
   @@index([userId, returnedAt])
   @@index([bookId, returnedAt])
+}
+
+model SpaceBooking {
+  id        String   @id @default(cuid())
+  userId    String
+  spaceId   String
+  date      DateTime @db.Date
+  startTime String
+  endTime   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([spaceId, date])
+  @@index([userId, date])
 }
 
 model Review {

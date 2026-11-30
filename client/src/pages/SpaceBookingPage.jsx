@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { api, getErrorMessage } from '../api.js';
 
 const studySpaces = [
   { id: 'quiet-room', name: 'Quiet Study Room', detail: '1–2 people' },
@@ -26,28 +27,39 @@ function SpaceBookingPage() {
     endTime: '',
   });
   const [error, setError] = useState('');
-  const [ready, setReady] = useState(false);
+  const [success, setSuccess] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   function handleChange(event) {
-    setReady(false);
     setError('');
+    setSuccess('');
     setForm((current) => ({
       ...current,
       [event.target.name]: event.target.value,
     }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     if (form.endTime <= form.startTime) {
       setError('Choose an end time later than the start time.');
       return;
     }
+    setSubmitting(true);
     setError('');
-    setReady(true);
+    setSuccess('');
+    try {
+      const { data } = await api.post('/users/bookings', form);
+      setSuccess(
+        `Your request for ${data.spaceName} on ${form.date}, ${form.startTime}–${form.endTime} was submitted.`,
+      );
+      setForm({ spaceId: '', date: '', startTime: '', endTime: '' });
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
+    } finally {
+      setSubmitting(false);
+    }
   }
-
-  const selectedSpace = studySpaces.find((space) => space.id === form.spaceId);
 
   return (
     <section className="account-page">
@@ -57,8 +69,7 @@ function SpaceBookingPage() {
         </p>
         <h1>Book a study space.</h1>
         <p className="account-intro">
-          Choose a space and time. Booking requests are not connected to the
-          library system yet.
+          Choose a space and time to submit your booking request.
         </p>
 
         <form className="app-form" onSubmit={handleSubmit}>
@@ -93,6 +104,7 @@ function SpaceBookingPage() {
             <label>
               Start time
               <input
+                max={form.endTime || undefined}
                 name="startTime"
                 onChange={handleChange}
                 required
@@ -103,6 +115,7 @@ function SpaceBookingPage() {
             <label>
               End time
               <input
+                min={form.startTime || undefined}
                 name="endTime"
                 onChange={handleChange}
                 required
@@ -116,15 +129,18 @@ function SpaceBookingPage() {
               {error}
             </p>
           )}
-          <button className="button button-dark" type="submit">
-            Review request
+          <button
+            className="button button-dark"
+            disabled={submitting}
+            type="submit"
+          >
+            {submitting ? 'Submitting...' : 'Submit booking request'}
           </button>
         </form>
 
-        {ready && (
+        {success && (
           <p className="form-message form-success" role="status">
-            Request details are ready for {selectedSpace?.name} on {form.date},{' '}
-            {form.startTime}–{form.endTime}. No booking has been submitted.
+            {success}
           </p>
         )}
       </div>

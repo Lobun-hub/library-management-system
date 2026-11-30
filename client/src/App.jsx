@@ -23,8 +23,8 @@ function App() {
           <Route path="/books/:id" element={<BookDetail />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/reading-list" element={<ReadingListPage />} />
           <Route element={<ProtectedRoute roles={['PATRON']} />}>
-            <Route path="/reading-list" element={<ReadingListPage />} />
             <Route path="/borrowed-books" element={<BorrowedBooksPage />} />
             <Route path="/bookings" element={<SpaceBookingPage />} />
           </Route>
