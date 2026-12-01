@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import AdminNav from '../components/AdminNav.jsx';
 import { api, getErrorMessage } from '../api.js';
 
 const emptyForm = {
@@ -126,6 +127,7 @@ function AdminBooksPage() {
         <p className="eyebrow">
           <span /> LIBRARIAN WORKSPACE
         </p>
+        <AdminNav />
         <h1 className="admin-page-title">Manage the catalog</h1>
         {error && (
           <p className="form-message form-error" role="alert">

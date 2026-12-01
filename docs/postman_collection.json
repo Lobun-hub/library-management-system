@@ -12,6 +12,7 @@
     { "key": "testPassword", "value": "replace-with-a-password" },
     { "key": "bookId", "value": "replace-with-book-id" },
     { "key": "borrowRequestId", "value": "replace-with-borrow-request-id" },
+    { "key": "bookingId", "value": "replace-with-booking-id" },
     { "key": "spaceId", "value": "quiet-room" },
     { "key": "bookingDate", "value": "replace-with-future-date-YYYY-MM-DD" },
     { "key": "dueDate", "value": "replace-with-ISO-8601-due-date" }
@@ -209,6 +210,17 @@
               "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
             },
             "url": "{{baseUrl}}/admin/bookings"
+          }
+        },
+        {
+          "name": "Cancel booking",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/admin/bookings/{{bookingId}}/cancel"
           }
         }
       ]

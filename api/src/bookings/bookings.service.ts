@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { BookingStatus } from '../generated/prisma/enums.js';
@@ -100,5 +101,23 @@ export class BookingsService {
       },
       orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
     });
+  }
+
+  async cancel(id: string) {
+    const result = await this.prisma.booking.updateMany({
+      where: { id, status: BookingStatus.CONFIRMED },
+      data: { status: BookingStatus.CANCELLED },
+    });
+    if (result.count === 0) {
+      const booking = await this.prisma.booking.findUnique({
+        where: { id },
+        select: { id: true },
+      });
+      if (!booking) {
+        throw new NotFoundException('Booking was not found.');
+      }
+      throw new ConflictException('Only confirmed bookings can be cancelled.');
+    }
+    return { id, status: BookingStatus.CANCELLED };
   }
 }

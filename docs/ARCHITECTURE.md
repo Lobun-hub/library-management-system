@@ -45,11 +45,12 @@ See the production readiness notes in [Deployment](DEPLOYMENT.md).
 | `books`, `genres` | Catalog reads and librarian catalog writes |
 | `users` | Profile, reading list, and existing direct borrowing flows |
 | `borrow-requests` | Patron requests, librarian updates, and fine calculation |
-| `bookings` | Patron space reservations and librarian booking listing |
+| `bookings` | Patron space reservations, librarian listing, and cancellation |
 | `prisma` | Shared generated Prisma client and database lifecycle |
 
 ## Verification
 
 API services and access metadata have focused Vitest unit tests. The client
-uses Testing Library to verify the reading-list borrow-request interaction.
-Run `npm run check` for schema validation, lint, tests, and production builds.
+uses Testing Library to verify patron borrow requests and librarian request
+and booking workflows. Run `npm run check` for schema validation, lint, tests,
+and production builds.

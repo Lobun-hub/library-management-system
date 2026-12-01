@@ -9,6 +9,8 @@ import SpaceBookingPage from './pages/SpaceBookingPage.jsx';
 import BorrowedBooksPage from './pages/BorrowedBooksPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import AdminBooksPage from './pages/AdminBooksPage.jsx';
+import AdminBorrowRequestsPage from './pages/AdminBorrowRequestsPage.jsx';
+import AdminBookingsPage from './pages/AdminBookingsPage.jsx';
 import SiteHeader from './components/SiteHeader.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import './App.css';
@@ -32,6 +34,11 @@ function App() {
             <Route path="/profile" element={<ProfilePage />} />
           </Route>
           <Route element={<ProtectedRoute roles={['LIBRARIAN']} />}>
+            <Route
+              path="/admin/borrow-requests"
+              element={<AdminBorrowRequestsPage />}
+            />
+            <Route path="/admin/bookings" element={<AdminBookingsPage />} />
             <Route path="/admin/books" element={<AdminBooksPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />

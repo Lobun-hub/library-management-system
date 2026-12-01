@@ -5,6 +5,53 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { BookingsService } from './bookings.service.js';
 
 describe('BookingsService', () => {
+  it('cancels a confirmed booking', async () => {
+    const booking = {
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+    };
+    const module = await Test.createTestingModule({
+      providers: [
+        BookingsService,
+        { provide: PrismaService, useValue: { booking } },
+      ],
+    }).compile();
+    const service = module.get(BookingsService);
+
+    await expect(service.cancel('booking-1')).resolves.toEqual({
+      id: 'booking-1',
+      status: BookingStatus.CANCELLED,
+    });
+    expect(booking.updateMany).toHaveBeenCalledWith({
+      where: { id: 'booking-1', status: BookingStatus.CONFIRMED },
+      data: { status: BookingStatus.CANCELLED },
+    });
+    await module.close();
+  });
+
+  it('rejects cancelling a booking that is missing or already cancelled', async () => {
+    const booking = {
+      updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+      findUnique: vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({
+        id: 'booking-1',
+      }),
+    };
+    const module = await Test.createTestingModule({
+      providers: [
+        BookingsService,
+        { provide: PrismaService, useValue: { booking } },
+      ],
+    }).compile();
+    const service = module.get(BookingsService);
+
+    await expect(service.cancel('missing')).rejects.toThrow(
+      'Booking was not found.',
+    );
+    await expect(service.cancel('booking-1')).rejects.toThrow(
+      'Only confirmed bookings can be cancelled.',
+    );
+    await module.close();
+  });
+
   it('creates a booking for the requesting patron when the time is available', async () => {
     const booking = {
       findFirst: vi.fn().mockResolvedValue(null),

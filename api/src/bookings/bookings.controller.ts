@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  Param,
+  Patch,
   Post,
   Req,
   UseGuards,
@@ -66,5 +68,10 @@ export class AdminBookingsController {
   @Get()
   listAll() {
     return this.bookingsService.listAll();
+  }
+
+  @Patch(':id/cancel')
+  cancel(@Param('id') id: string) {
+    return this.bookingsService.cancel(id);
   }
 }

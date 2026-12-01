@@ -11,7 +11,8 @@ accounts, processing borrow requests, and reserving study spaces.
 - Borrow requests with librarian status updates and server-calculated late
   fines.
 - Study-space bookings with backend overlap checks.
-- Librarian-only catalog and request administration.
+- Librarian pages for request approval, lending, returns, and booking
+  cancellation, alongside catalog administration.
 - PostgreSQL persistence through Prisma, with a NestJS API and React client.
 
 ## Book covers
@@ -103,7 +104,7 @@ Vitest, jsdom, and Testing Library.
 | --- | --- |
 | Public | `GET /health`, `GET /books`, `GET /books/:id`, `GET /genres` |
 | Patron | `GET, POST /borrow-requests`; `GET, POST /bookings` |
-| Librarian | `GET /admin/borrow-requests`, `PATCH /admin/borrow-requests/:id`, `GET /admin/bookings` |
+| Librarian | `GET /admin/borrow-requests`, `PATCH /admin/borrow-requests/:id`, `GET /admin/bookings`, `PATCH /admin/bookings/:id/cancel` |
 | Librarian | Create, update, and delete books through `/books` |
 
 Authenticated routes require a bearer token. Registration creates a patron;
