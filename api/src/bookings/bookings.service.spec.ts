@@ -1,19 +1,24 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { BookingStatus } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { BookingsService } from './bookings.service.js';
 
 describe('BookingsService', () => {
   it('creates a booking for the requesting patron when the time is available', async () => {
-    const spaceBooking = {
+    const booking = {
       findFirst: vi.fn().mockResolvedValue(null),
       create: vi.fn().mockImplementation(({ data }) =>
-        Promise.resolve({ id: 'booking-1', ...data }),
+        Promise.resolve({
+          id: 'booking-1',
+          ...data,
+          space: { name: 'Quiet Study Room' },
+        }),
       ),
     };
     const $transaction = vi.fn(
-      async (callback: (tx: { spaceBooking: typeof spaceBooking }) => Promise<unknown>) =>
-        callback({ spaceBooking }),
+      async (callback: (tx: { booking: typeof booking }) => Promise<unknown>) =>
+        callback({ booking }),
     );
     const module = await Test.createTestingModule({
       providers: [
@@ -36,10 +41,11 @@ describe('BookingsService', () => {
       userId: 'patron-1',
       spaceName: 'Quiet Study Room',
     });
-    expect(spaceBooking.findFirst).toHaveBeenCalledWith({
+    expect(booking.findFirst).toHaveBeenCalledWith({
       where: {
         spaceId: 'quiet-room',
         date: new Date(`${date}T00:00:00.000Z`),
+        status: BookingStatus.CONFIRMED,
         startTime: { lt: '10:00' },
         endTime: { gt: '09:00' },
       },
@@ -49,13 +55,13 @@ describe('BookingsService', () => {
   });
 
   it('rejects invalid time ranges and overlapping bookings', async () => {
-    const spaceBooking = {
+    const booking = {
       findFirst: vi.fn().mockResolvedValue({ id: 'existing-booking' }),
       create: vi.fn(),
     };
     const $transaction = vi.fn(
-      async (callback: (tx: { spaceBooking: typeof spaceBooking }) => Promise<unknown>) =>
-        callback({ spaceBooking }),
+      async (callback: (tx: { booking: typeof booking }) => Promise<unknown>) =>
+        callback({ booking }),
     );
     const module = await Test.createTestingModule({
       providers: [
@@ -82,7 +88,7 @@ describe('BookingsService', () => {
         endTime: '10:00',
       }),
     ).rejects.toThrow(ConflictException);
-    expect(spaceBooking.create).not.toHaveBeenCalled();
+    expect(booking.create).not.toHaveBeenCalled();
     await module.close();
   });
 });

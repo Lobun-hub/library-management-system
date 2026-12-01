@@ -640,6 +640,20 @@
     box-shadow 200ms ease;
 }
 
+.book-cover-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.cover-image-loaded .book-cover-image {
+  opacity: 1;
+}
+
 .book-cover::before,
 .book-cover::after {
   position: absolute;
@@ -722,6 +736,10 @@
   color: rgba(249, 242, 226, 0.62);
   font-family: var(--serif);
   font-size: clamp(9px, 1vw, 13px);
+}
+
+.cover-image-loaded > :not(.book-cover-image) {
+  visibility: hidden;
 }
 
 .cover-science {

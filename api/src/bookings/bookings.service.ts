@@ -4,14 +4,9 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
+import { BookingStatus } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateBookingDto } from './dto/create-booking.dto.js';
-
-const studySpaces = {
-  'quiet-room': 'Quiet Study Room',
-  'collaboration-table': 'Collaboration Table',
-  'window-desk': 'Window Desk',
-} as const;
 
 function isSerializationFailure(
   error: unknown,
@@ -45,10 +40,11 @@ export class BookingsService {
     try {
       const booking = await this.prisma.$transaction(
         async (transaction) => {
-          const conflictingBooking = await transaction.spaceBooking.findFirst({
+          const conflictingBooking = await transaction.booking.findFirst({
             where: {
               spaceId: dto.spaceId,
               date,
+              status: BookingStatus.CONFIRMED,
               startTime: { lt: dto.endTime },
               endTime: { gt: dto.startTime },
             },
@@ -60,7 +56,7 @@ export class BookingsService {
             );
           }
 
-          return transaction.spaceBooking.create({
+          return transaction.booking.create({
             data: {
               userId,
               spaceId: dto.spaceId,
@@ -68,6 +64,7 @@ export class BookingsService {
               startTime: dto.startTime,
               endTime: dto.endTime,
             },
+            include: { space: true },
           });
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
@@ -75,7 +72,7 @@ export class BookingsService {
 
       return {
         ...booking,
-        spaceName: studySpaces[dto.spaceId],
+        spaceName: booking.space.name,
       };
     } catch (error) {
       if (isSerializationFailure(error)) {
@@ -88,8 +85,19 @@ export class BookingsService {
   }
 
   listForUser(userId: string) {
-    return this.prisma.spaceBooking.findMany({
+    return this.prisma.booking.findMany({
       where: { userId },
+      include: { space: true },
+      orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
+    });
+  }
+
+  listAll() {
+    return this.prisma.booking.findMany({
+      include: {
+        space: true,
+        user: { select: { id: true, name: true, email: true } },
+      },
       orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
     });
   }

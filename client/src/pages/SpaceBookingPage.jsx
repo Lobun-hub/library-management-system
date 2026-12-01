@@ -49,7 +49,7 @@ function SpaceBookingPage() {
     setError('');
     setSuccess('');
     try {
-      const { data } = await api.post('/users/bookings', form);
+      const { data } = await api.post('/bookings', form);
       setSuccess(
         `Your request for ${data.spaceName} on ${form.date}, ${form.startTime}–${form.endTime} was submitted.`,
       );

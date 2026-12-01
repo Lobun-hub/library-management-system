@@ -1,7 +1,7 @@
 {
-  "name": "library-api",
-  "version": "0.0.1",
-  "description": "",
+  "name": "lobun-library-api",
+  "version": "1.0.0",
+  "description": "NestJS API for the Lobun Library Management System",
   "author": "",
   "private": true,
   "license": "UNLICENSED",
@@ -22,6 +22,10 @@
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+  },
+  "overrides": {
+    "tmp": "^0.2.7",
+    "undici": "^6.29.1"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

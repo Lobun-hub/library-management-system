@@ -42,7 +42,16 @@ function App() {
           LL
         </span>
         <span>Made for curious minds.</span>
-        <span className="footer-note">Your next chapter is waiting.</span>
+        <span className="footer-note">
+          Your next chapter is waiting.{' '}
+          <a
+            href="https://openlibrary.org/"
+            rel="noreferrer"
+            target="_blank"
+          >
+            Cover images via Open Library
+          </a>
+        </span>
       </footer>
     </div>
   );

@@ -11,7 +11,11 @@ function SiteHeader() {
   return (
     <header className="site-header">
       <div className="header-inner mx-auto flex w-full max-w-[1440px] items-center justify-between px-5">
-        <Link className="brand" to="/" aria-label="Lobun Library home">
+        <Link
+          className="brand"
+          to="/"
+          aria-label="Lobun Library Management System home"
+        >
           <span className="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" fill="none">
               <path
@@ -32,7 +36,7 @@ function SiteHeader() {
           </span>
           <span className="brand-copy">
             <span className="brand-name">Lobun Library</span>
-            <span className="brand-caption">A little more well-read</span>
+            <span className="brand-caption">Library management system</span>
           </span>
         </Link>
 

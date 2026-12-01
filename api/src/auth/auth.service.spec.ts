@@ -7,7 +7,7 @@ import { AuthService } from './auth.service.js';
 
 describe('AuthService', () => {
   beforeEach(() => {
-    vi.stubEnv('JWT_SECRET', 'unit-test-secret');
+    vi.stubEnv('JWT_SECRET', 'unit-test-secret-with-at-least-32-chars');
   });
 
   afterEach(() => {

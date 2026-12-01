@@ -17,7 +17,7 @@ import { CreateBookingDto } from './dto/create-booking.dto.js';
 
 type AuthenticatedRequest = Request & { user: AuthenticatedUser };
 
-@Controller('users/bookings')
+@Controller('bookings')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.PATRON)
 export class BookingsController {
@@ -34,5 +34,37 @@ export class BookingsController {
     @Body() dto: CreateBookingDto,
   ) {
     return this.bookingsService.create(request.user.id, dto);
+  }
+}
+
+@Controller('users/bookings')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.PATRON)
+export class UserBookingsController {
+  constructor(private readonly bookingsService: BookingsService) {}
+
+  @Get()
+  listForUser(@Req() request: AuthenticatedRequest) {
+    return this.bookingsService.listForUser(request.user.id);
+  }
+
+  @Post()
+  create(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: CreateBookingDto,
+  ) {
+    return this.bookingsService.create(request.user.id, dto);
+  }
+}
+
+@Controller('admin/bookings')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.LIBRARIAN)
+export class AdminBookingsController {
+  constructor(private readonly bookingsService: BookingsService) {}
+
+  @Get()
+  listAll() {
+    return this.bookingsService.listAll();
   }
 }
