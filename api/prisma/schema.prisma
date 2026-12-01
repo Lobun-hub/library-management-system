@@ -12,14 +12,32 @@ enum Role {
   LIBRARIAN
 }
 
+enum BorrowStatus {
+  REQUESTED
+  APPROVED
+  BORROWED
+  RETURNED
+  OVERDUE
+  CANCELLED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
 model User {
-  id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  password  String?
-  role      Role     @default(PATRON)
-  createdAt DateTime @default(now())
-  reviews   Review[]
+  id               String            @id @default(cuid())
+  name             String
+  email            String            @unique
+  password         String?
+  role             Role              @default(PATRON)
+  createdAt        DateTime          @default(now())
+  reviews          Review[]
+  readingListItems ReadingListItem[]
+  borrowings       Borrowing[]
+  borrowRequests   BorrowRequest[]
+  bookings         Booking[]
 }
 
 model Genre {
@@ -30,19 +48,91 @@ model Genre {
 }
 
 model Book {
-  id            String   @id @default(cuid())
-  title         String
-  author        String
-  description   String   @default("")
-  isbn          String   @unique
-  totalCopies   Int      @default(1)
-  publishedYear Int?
-  genreId       String
-  genre         Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict)
-  createdAt     DateTime @default(now())
-  reviews       Review[]
+  id               String            @id @default(cuid())
+  title            String
+  author           String
+  description      String            @default("")
+  isbn             String            @unique
+  totalCopies      Int               @default(1)
+  availableCopies  Int               @default(1)
+  publishedYear    Int?
+  genreId          String
+  genre            Genre             @relation(fields: [genreId], references: [id], onDelete: Restrict)
+  createdAt        DateTime          @default(now())
+  reviews          Review[]
+  readingListItems ReadingListItem[]
+  borrowings       Borrowing[]
+  borrowRequests   BorrowRequest[]
 
   @@index([genreId])
+}
+
+model ReadingListItem {
+  id        String   @id @default(cuid())
+  userId    String
+  bookId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])
+  @@index([bookId])
+}
+
+model Borrowing {
+  id         String    @id @default(cuid())
+  userId     String
+  bookId     String
+  borrowedAt DateTime  @default(now())
+  dueAt      DateTime
+  returnedAt DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book       Book      @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@index([userId, returnedAt])
+  @@index([bookId, returnedAt])
+}
+
+model BorrowRequest {
+  id          String       @id @default(cuid())
+  userId      String
+  bookId      String
+  bookTitle   String
+  bookAuthor  String
+  status      BorrowStatus @default(REQUESTED)
+  requestDate DateTime     @default(now())
+  dueDate     DateTime?
+  returnDate  DateTime?
+  fineAmount  Float        @default(0)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book        Book         @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@index([userId, requestDate])
+  @@index([bookId, status])
+  @@index([status, requestDate])
+}
+
+model Space {
+  id       String    @id
+  name     String
+  detail   String
+  bookings Booking[]
+}
+
+model Booking {
+  id        String        @id @default(cuid())
+  userId    String
+  spaceId   String
+  date      DateTime      @db.Date
+  startTime String
+  endTime   String
+  status    BookingStatus @default(CONFIRMED)
+  createdAt DateTime      @default(now())
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  space     Space         @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+
+  @@index([spaceId, date])
+  @@index([userId, date])
 }
 
 model Review {

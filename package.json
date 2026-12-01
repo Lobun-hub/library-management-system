@@ -1,5 +1,22 @@
 {
+  "name": "lobun-library-management-system",
+  "version": "1.0.0",
+  "private": true,
   "scripts": {
+    "dev:api": "npm run start:dev --prefix api",
+    "dev:client": "npm run dev --prefix client",
+    "lint": "npm run lint:api && npm run lint:client",
+    "lint:api": "npm run lint --prefix api",
+    "lint:client": "npm run lint --prefix client",
+    "test": "npm run test:api && npm run test:client",
+    "test:api": "npm test --prefix api",
+    "test:client": "npm test --prefix client",
+    "build": "npm run build:api && npm run build:client",
+    "build:api": "npm run build --prefix api",
+    "build:client": "npm run build --prefix client",
+    "check": "npm run prisma:validate && npm run docs:validate && npm run lint && npm test && npm run build",
+    "docs:validate": "node -e \"JSON.parse(require('node:fs').readFileSync('docs/postman_collection.json', 'utf8'))\"",
+    "prisma:validate": "prisma validate --config prisma7.config.ts",
     "db:generate": "prisma generate --config prisma7.config.ts",
     "db:migrate": "prisma migrate deploy --config prisma7.config.ts",
     "db:migrate:dev": "prisma migrate dev --config prisma7.config.ts",
@@ -8,6 +25,9 @@
   "devDependencies": {
     "prisma": "^7.10.1",
     "tsx": "^4.23.15"
+  },
+  "overrides": {
+    "effect": "^3.22.5"
   },
   "dependencies": {
     "@prisma/client": "^7.10.1",

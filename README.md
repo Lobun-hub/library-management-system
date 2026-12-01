@@ -1,69 +1,120 @@
-# library-management-system
+# Lobun Library Management System
 
-## Schema Decisions
+A full-stack library application for discovering books, managing patron
+accounts, processing borrow requests, and reserving study spaces.
 
-Books reference genres through `genreId` instead of embedding genre details in
-each book. A genre is shared by many books, so storing it once avoids duplicated
-names and descriptions and keeps updates consistent. The foreign-key relation
-also lets the database enforce that every book belongs to an existing genre.
-Books store descriptions for catalog details. Existing records receive an
-empty default so the additive migration preserves them.
+## What it includes
 
-Users store their role as the `Role` enum, so only `PATRON` and `LIBRARIAN`
-values are accepted by both the database and TypeScript client.
+- Searchable, filterable book and genre catalog.
+- ISBN-matched book covers from Open Library, with designed covers as a fallback.
+- Patron registration, login, profile, and reading list.
+- Borrow requests with librarian status updates and server-calculated late
+  fines.
+- Study-space bookings with backend overlap checks.
+- Librarian pages for request approval, lending, returns, and booking
+  cancellation, alongside catalog administration.
+- PostgreSQL persistence through Prisma, with a NestJS API and React client.
 
-## Prisma vs. Document Databases
+## Book covers
 
-What felt different is that Prisma models relationships explicitly through
-foreign keys and relations between separate tables. In a document database, I
-might instead embed a genre snapshot inside each book document; with Prisma, a
-book references one shared genre record, so joins and referential integrity are
-handled by the relational database.
+The client requests medium-sized covers for catalog cards and large covers
+for detail pages directly from the
+[Open Library Covers API](https://openlibrary.org/dev/docs/api/covers), using
+ISBN-10 or ISBN-13 values that pass checksum validation. Images are not stored
+in the application. If a cover is missing or unavailable, the existing
+designed cover is shown instead. The fictional sample titles use placeholder
+ISBNs and therefore keep the designed covers. Review the provider's current
+terms and applicable image rights before public or commercial use; the footer
+links to Open Library as a courtesy.
 
-## Database Setup
+## Technology
 
-Copy `api/.env.example` to `api/.env`, set `DATABASE_URL` to your PostgreSQL
-connection string, and set `JWT_SECRET` to a long, unique random value. For
-Supabase, copy the PostgreSQL URI from the Dashboard's **Connect** panel;
-`SUPABASE_URL` and `SUPABASE_ANON_KEY` are not database connection strings. Use
-the direct connection or session pooler URI, not the transaction pooler URI,
-for migrations.
+- Node.js 24 (verified with Node 24.12)
+- React 19, Vite 8, React Router, and Axios
+- NestJS 12, TypeScript, and Vitest
+- PostgreSQL and Prisma ORM 7
 
-The API provides public genre and book reads, genre CRUD, librarian-only book
-writes, `/auth/register` and `/auth/login`, and a bearer-token-protected
-`/users/profile` endpoint. Registration creates patron accounts and returns an
-access token; provision librarian roles through trusted database administration.
-Login is limited to five attempts per minute per client IP.
+## Run locally
 
-Install dependencies from the repository root and API folder, then generate the
-client, create the schema, and load the sample data:
+Use a development PostgreSQL database. The application does not create a
+database for you.
 
-```bash
-npm install
-npm install --prefix api
-npm run db:generate
-npm run db:migrate
-npm run db:seed
+1. Install each package set from the repository root:
+
+   ```powershell
+   npm ci
+   npm ci --prefix api
+   npm ci --prefix client
+   ```
+
+2. Create local environment files:
+
+   ```powershell
+   Copy-Item api\.env.example api\.env
+   Copy-Item client\.env.example client\.env
+   ```
+
+3. Set `DATABASE_URL` in `api/.env` to your PostgreSQL development database,
+   replace `JWT_SECRET` with a random value of at least 32 characters, and
+   confirm `CORS_ORIGIN` includes the client origin. One way to generate a
+   secret is:
+
+   ```powershell
+   node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
+   ```
+
+4. Generate the Prisma client, apply migrations to the development database,
+   and add the sample catalog:
+
+   ```powershell
+   npm run db:generate
+   npm run db:migrate:dev
+   npm run db:seed
+   ```
+
+5. Start the API and client in separate terminals:
+
+   ```powershell
+   npm run dev:api
+   npm run dev:client
+   ```
+
+   Open `http://localhost:5173`. The API listens on `http://localhost:3000`;
+   `GET /health` checks both the API and its database connection.
+
+`db:migrate:dev` is for local development. For a deployed environment, use the
+reviewed release procedure in [Deployment](docs/DEPLOYMENT.md); never point a
+development migration command at production.
+
+## Quality checks
+
+Run the same checks locally that CI runs:
+
+```powershell
+npm run check
 ```
 
-`db:migrate` safely applies checked-in migrations without resetting the
-database. Use `npm run db:migrate:dev` only with a development database to
-create new migrations.
+Individual commands are available as `npm run lint`, `npm test`, and
+`npm run build`. API unit tests run with Vitest; client interaction tests use
+Vitest, jsdom, and Testing Library.
 
-The sample seed data includes a Self-Help genre with books on habits, focus,
-psychology, and personal growth, including seven titles by Robert Greene.
+## Main API routes
 
-## Web Client
+| Access | Routes |
+| --- | --- |
+| Public | `GET /health`, `GET /books`, `GET /books/:id`, `GET /genres` |
+| Patron | `GET, POST /borrow-requests`; `GET, POST /bookings` |
+| Librarian | `GET /admin/borrow-requests`, `PATCH /admin/borrow-requests/:id`, `GET /admin/bookings`, `PATCH /admin/bookings/:id/cancel` |
+| Librarian | Create, update, and delete books through `/books` |
 
-The React app in `client/` uses Tailwind CSS, React Router, and Axios. Set
-`VITE_API_URL` in `client/.env` to the NestJS API URL (the default local value
-is `http://localhost:3000`), then start both applications from the repository
-root:
+Authenticated routes require a bearer token. Registration creates a patron;
+librarian access must be provisioned by a trusted administrator and is never
+accepted from the registration request.
 
-```bash
-npm run start:dev --prefix api
-npm run dev --prefix client
-```
+## Project documentation
 
-Open the Vite URL printed in the terminal. The catalog searches by title or
-author, filters by genre, and opens each book at `/books/:id`.
+- [Architecture and data model](docs/ARCHITECTURE.md)
+- [Deployment plan and release checklist](docs/DEPLOYMENT.md)
+- [Operations and maintenance](docs/OPERATIONS.md)
+- [Contribution and verification guide](CONTRIBUTING.md)
+- [API/Postman collection](docs/postman_collection.json)

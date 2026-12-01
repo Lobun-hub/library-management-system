@@ -1,34 +1,54 @@
 {
   "info": {
     "_postman_id": "a51b3cb7-d45e-4d94-8ccf-37d1b4e47c1f",
-    "name": "Library Management API",
-    "description": "Requests for the root, authentication, books, and genres endpoints. Book create/update/delete requests require a librarian JWT; registration creates patron accounts.",
+    "name": "Lobun Library Management System API",
+    "description": "Catalog, patron borrowing and booking, and librarian administration requests. Registration creates patrons; librarian-only requests require a librarian JWT. Update testEmail and testPassword before registering. Replace token with a librarian JWT to use admin requests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000" },
     { "key": "token", "value": "" },
-    { "key": "genreId", "value": "replace-with-genre-id" },
-    { "key": "bookId", "value": "replace-with-book-id" }
+    { "key": "testEmail", "value": "reader@example.com" },
+    { "key": "testPassword", "value": "replace-with-a-password" },
+    { "key": "bookId", "value": "replace-with-book-id" },
+    { "key": "borrowRequestId", "value": "replace-with-borrow-request-id" },
+    { "key": "bookingId", "value": "replace-with-booking-id" },
+    { "key": "spaceId", "value": "quiet-room" },
+    { "key": "bookingDate", "value": "replace-with-future-date-YYYY-MM-DD" },
+    { "key": "dueDate", "value": "replace-with-ISO-8601-due-date" }
   ],
   "item": [
     {
-      "name": "Root",
+      "name": "Health and catalog",
       "item": [
         {
-          "name": "Get API greeting",
+          "name": "Health check",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/"
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "List books",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/books"
+          }
+        },
+        {
+          "name": "List genres",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/genres"
           }
         }
       ]
     },
     {
-      "name": "Auth",
+      "name": "Authentication",
       "item": [
         {
-          "name": "Register",
+          "name": "Register patron",
           "event": [
             {
               "listen": "test",
@@ -48,20 +68,20 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Library User\",\n  \"email\": \"reader@example.com\",\n  \"password\": \"replace-with-a-password\"\n}"
+              "raw": "{\n  \"name\": \"Library User\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}"
             },
             "url": "{{baseUrl}}/auth/register"
           }
         },
         {
-          "name": "Login",
+          "name": "Log in",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "if (pm.response.code === 200) {",
                   "  const body = pm.response.json();",
                   "  if (body.accessToken) pm.collectionVariables.set('token', body.accessToken);",
                   "}"
@@ -74,18 +94,13 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"reader@example.com\",\n  \"password\": \"replace-with-a-password\"\n}"
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}"
             },
             "url": "{{baseUrl}}/auth/login"
           }
-        }
-      ]
-    },
-    {
-      "name": "Users",
-      "item": [
+        },
         {
-          "name": "Get authenticated profile",
+          "name": "Get profile",
           "request": {
             "method": "GET",
             "auth": {
@@ -98,114 +113,80 @@
       ]
     },
     {
-      "name": "Genres",
+      "name": "Patron",
       "item": [
         {
-          "name": "Create genre",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 201) {",
-                  "  pm.collectionVariables.set('genreId', pm.response.json().id);",
-                  "}"
-                ]
-              }
-            }
-          ],
+          "name": "Create borrow request from a reading-list book",
           "request": {
             "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Adventure\",\n  \"description\": \"Adventure stories\"\n}"
+              "raw": "{\n  \"bookId\": \"{{bookId}}\"\n}"
             },
-            "url": "{{baseUrl}}/genres"
+            "url": "{{baseUrl}}/borrow-requests"
           }
         },
         {
-          "name": "List genres",
-          "request": { "method": "GET", "url": "{{baseUrl}}/genres" }
-        },
-        {
-          "name": "Get genre",
-          "request": { "method": "GET", "url": "{{baseUrl}}/genres/{{genreId}}" }
-        },
-        {
-          "name": "Update genre",
+          "name": "List my borrow requests",
           "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"description\": \"Updated genre description\"\n}"
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
             },
-            "url": "{{baseUrl}}/genres/{{genreId}}"
+            "url": "{{baseUrl}}/borrow-requests"
           }
         },
         {
-          "name": "Delete genre",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/genres/{{genreId}}" }
+          "name": "Create booking",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"spaceId\": \"{{spaceId}}\",\n  \"date\": \"{{bookingDate}}\",\n  \"startTime\": \"09:00\",\n  \"endTime\": \"10:00\"\n}"
+            },
+            "url": "{{baseUrl}}/bookings"
+          }
+        },
+        {
+          "name": "List my bookings",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/bookings"
+          }
         }
       ]
     },
     {
-      "name": "Books",
+      "name": "Librarian",
       "item": [
         {
-          "name": "Create book",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 201) {",
-                  "  pm.collectionVariables.set('bookId', pm.response.json().id);",
-                  "}"
-                ]
-              }
-            }
-          ],
+          "name": "List all borrow requests",
           "request": {
-            "method": "POST",
+            "method": "GET",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
             },
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"The Example Book\",\n  \"author\": \"A. Writer\",\n  \"isbn\": \"9783161484100\",\n  \"totalCopies\": 5,\n  \"genreId\": \"{{genreId}}\"\n}"
-            },
-            "url": "{{baseUrl}}/books"
+            "url": "{{baseUrl}}/admin/borrow-requests"
           }
         },
         {
-          "name": "List books (filter and paginate)",
-          "request": {
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/books?genreId={{genreId}}&search=example&page=1&limit=10",
-              "host": ["{{baseUrl}}"],
-              "path": ["books"],
-              "query": [
-                { "key": "genreId", "value": "{{genreId}}" },
-                { "key": "search", "value": "example" },
-                { "key": "page", "value": "1" },
-                { "key": "limit", "value": "10" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Get book",
-          "request": { "method": "GET", "url": "{{baseUrl}}/books/{{bookId}}" }
-        },
-        {
-          "name": "Update book",
+          "name": "Update borrow request",
           "request": {
             "method": "PATCH",
             "auth": {
@@ -215,20 +196,31 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"totalCopies\": 6\n}"
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"dueDate\": \"{{dueDate}}\"\n}"
             },
-            "url": "{{baseUrl}}/books/{{bookId}}"
+            "url": "{{baseUrl}}/admin/borrow-requests/{{borrowRequestId}}"
           }
         },
         {
-          "name": "Delete book",
+          "name": "List all bookings",
           "request": {
-            "method": "DELETE",
+            "method": "GET",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
             },
-            "url": "{{baseUrl}}/books/{{bookId}}"
+            "url": "{{baseUrl}}/admin/bookings"
+          }
+        },
+        {
+          "name": "Cancel booking",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/admin/bookings/{{bookingId}}/cancel"
           }
         }
       ]

@@ -1,10 +1,21 @@
 import { Link, NavLink } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth.js';
+import { useReadingList } from '../hooks/useReadingList.js';
 
 function SiteHeader() {
+  const { user, loading, error: authError, signOut } = useAuth();
+  const { readingList } = useReadingList();
+  const isPatron = user?.role === 'PATRON';
+  const isLibrarian = user?.role === 'LIBRARIAN';
+
   return (
     <header className="site-header">
       <div className="header-inner mx-auto flex w-full max-w-[1440px] items-center justify-between px-5">
-        <Link className="brand" to="/" aria-label="Lobun Library home">
+        <Link
+          className="brand"
+          to="/"
+          aria-label="Lobun Library Management System home"
+        >
           <span className="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" fill="none">
               <path
@@ -16,20 +27,90 @@ function SiteHeader() {
                 fill="currentColor"
                 opacity=".52"
               />
-              <path d="M9.8 11h6.4M9.8 14.5h6.4" stroke="#f8f6ef" strokeWidth="1.5" />
+              <path
+                d="M9.8 11h6.4M9.8 14.5h6.4"
+                stroke="#f8f6ef"
+                strokeWidth="1.5"
+              />
             </svg>
           </span>
           <span className="brand-copy">
             <span className="brand-name">Lobun Library</span>
-            <span className="brand-caption">A little more well-read</span>
+            <span className="brand-caption">Library management system</span>
           </span>
         </Link>
 
         <nav className="main-nav" aria-label="Main navigation">
-          <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) => (isActive ? 'active' : '')}
+          >
             Discover
           </NavLink>
           <Link to="/#catalog">The collection</Link>
+          {isPatron && (
+            <>
+              <NavLink
+                to="/borrowed-books"
+                className={({ isActive }) => (isActive ? 'active' : '')}
+              >
+                Borrowed books
+              </NavLink>
+              <NavLink
+                to="/bookings"
+                className={({ isActive }) => (isActive ? 'active' : '')}
+              >
+                Study space
+              </NavLink>
+            </>
+          )}
+          {(isPatron || (!user && !loading && !authError)) && (
+            <NavLink
+              to="/reading-list"
+              className={({ isActive }) => (isActive ? 'active' : '')}
+            >
+              Reading list ({readingList.length})
+            </NavLink>
+          )}
+          {user && (
+            <NavLink
+              to="/profile"
+              className={({ isActive }) => (isActive ? 'active' : '')}
+            >
+              Profile
+            </NavLink>
+          )}
+          {isLibrarian && (
+            <NavLink
+              to="/admin/books"
+              className={({ isActive }) => (isActive ? 'active' : '')}
+            >
+              Manage books
+            </NavLink>
+          )}
+          {user ? (
+            <button className="nav-action" onClick={signOut} type="button">
+              Log out
+            </button>
+          ) : (
+            !loading && (
+              <>
+                <NavLink
+                  to="/login"
+                  className={({ isActive }) => (isActive ? 'active' : '')}
+                >
+                  Log in
+                </NavLink>
+                <NavLink
+                  to="/register"
+                  className={({ isActive }) => (isActive ? 'active' : '')}
+                >
+                  Join
+                </NavLink>
+              </>
+            )
+          )}
         </nav>
 
         <Link className="header-note" to="/#catalog">

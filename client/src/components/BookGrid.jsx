@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, getErrorMessage } from '../api.js';
 import BookCard from './BookCard.jsx';
 import Feedback from './Feedback.jsx';
+import { useReadingList } from '../hooks/useReadingList.js';
 
 function BookGrid({
   genreId,
@@ -11,6 +12,7 @@ function BookGrid({
   onPageChange,
   onClearFilters,
 }) {
+  const { actionError } = useReadingList();
   const [result, setResult] = useState({ key: '', books: [], error: '' });
   const [retry, setRetry] = useState(0);
   const requestKey = `${genreId}\u0000${search}\u0000${page}\u0000${pageSize}\u0000${retry}`;
@@ -49,6 +51,11 @@ function BookGrid({
 
   return (
     <div className="catalog-results">
+      {actionError && (
+        <p className="form-message form-error" role="alert">
+          {actionError}
+        </p>
+      )}
       <div className="results-toolbar">
         <p>
           {loading
@@ -90,7 +97,9 @@ function BookGrid({
             <button
               className="button button-outline"
               disabled={page === 1}
-              onClick={() => onPageChange((current) => Math.max(1, current - 1))}
+              onClick={() =>
+                onPageChange((current) => Math.max(1, current - 1))
+              }
               type="button"
             >
               <span aria-hidden="true">←</span> Previous
