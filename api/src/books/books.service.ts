@@ -150,6 +150,15 @@ export class BooksService {
               'Books with borrowing history cannot be deleted.',
             );
           }
+          const digitalMedia = await transaction.digitalMediaAsset.findFirst({
+            where: { bookId: id },
+            select: { id: true },
+          });
+          if (digitalMedia) {
+            throw new ConflictException(
+              'Remove the book’s digital media before deleting it.',
+            );
+          }
           return transaction.book.delete({ where: { id } });
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },

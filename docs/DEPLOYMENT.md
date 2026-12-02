@@ -44,8 +44,65 @@ Set these API environment variables in the hosting platform's secret manager:
 | `DATABASE_URL` | TLS-enabled PostgreSQL URL; use the provider-recommended connection pool for the API runtime |
 | `JWT_SECRET` | Unique random secret, at least 32 characters; never reuse development values |
 | `CORS_ORIGIN` | Comma-separated exact client origins; wildcard origins are rejected in production |
+| `CLIENT_URL` | Exact client origin used to construct password-reset links; HTTPS is required in production |
+| `SMTP_HOST` | SMTP server hostname used to send password-reset emails |
+| `SMTP_PORT` | Optional; defaults to `587` (`465` typically uses implicit TLS) |
+| `SMTP_SECURE` | Optional; set `true` for implicit TLS, otherwise `false` |
+| `SMTP_USER`, `SMTP_PASSWORD` | Optional SMTP authentication; configure both or neither |
+| `SMTP_FROM` | Sender address displayed on password-reset emails |
+| `SUPABASE_URL` | Supabase project URL used by the API to access private media storage |
+| `SUPABASE_SERVICE_ROLE_KEY` | Secret server-side key; never expose it to the client or commit it |
+| `SUPABASE_MEDIA_BUCKET` | Optional private Storage bucket name; defaults to `library-digital-media` |
 | `PORT` | Optional; supplied by many application hosts |
 | `OBSERVE_APP_KEY`, `OBSERVE_APP_SECRET` | Optional observability credentials |
+
+For local development, the API allows the Vite origins on ports `5173` and
+`5174` at `localhost` and `127.0.0.1` by default. If Vite uses another port,
+add that exact client origin to `CORS_ORIGIN` and restart the API.
+
+### E-books and audiobooks
+
+The API stores PDF e-books and MP3 audiobooks in a **private** Supabase Storage
+bucket and keeps their catalog metadata in PostgreSQL. Create a private bucket
+named `library-digital-media` (or set `SUPABASE_MEDIA_BUCKET` to your chosen
+name) and set its maximum file size to 100 MB. Allow only `application/pdf`
+and `audio/mpeg` MIME types. Do not make the bucket public.
+
+Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the API's secret manager.
+The service-role key must remain server-side. Librarians can upload or remove
+digital editions from **Manage the catalog**; signed-in patrons and librarians
+can open them through one-hour signed URLs. The client never receives storage
+credentials. Apply the `add_digital_media` Prisma migration as part of the
+normal release migration procedure.
+
+### Password reset email
+
+The API provides `POST /auth/forgot-password` and `POST /auth/reset-password`.
+Configure the SMTP and `CLIENT_URL` values above to deliver reset links. The
+forgot-password endpoint intentionally returns the same response whether an
+account exists or not; email delivery failures are logged server-side without
+exposing account existence. Reset links use a one-time token that expires after
+15 minutes, and only its SHA-256 hash is stored in PostgreSQL. Use SMTP
+credentials from your email provider's secret manager configuration rather
+than committing them to `.env.example` or source control.
+
+### Find the Supabase PostgreSQL URL
+
+1. Open the project in the [Supabase Dashboard](https://supabase.com/dashboard).
+2. Select **Connect** at the top of the project page.
+3. Choose the connection method, then copy the PostgreSQL connection string
+   in URI format.
+4. Replace `[YOUR-DATABASE-PASSWORD]` with the database password and
+   percent-encode reserved characters in the password.
+5. Add the complete URI as `DATABASE_URL` in the API host's secret or
+   environment-variable settings. Do not commit it to the repository.
+
+For a persistent API service, use the direct connection when the host supports
+IPv6 (or the project's IPv4 add-on). If the host is IPv4-only, use Supabase's
+shared **session pooler** connection string instead. Avoid the transaction
+pooler for this long-running Prisma API. See Supabase's
+[connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres)
+for current connection options and details.
 
 The API's `GET /health` endpoint includes a database query and can be used as a
 readiness check. Configure the platform to stop routing traffic when it fails.

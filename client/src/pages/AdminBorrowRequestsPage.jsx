@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import AdminNav from '../components/AdminNav.jsx';
 import { api, getErrorMessage } from '../api.js';
 
 function dateInputValue(value) {
@@ -173,7 +172,6 @@ function AdminBorrowRequestsPage() {
         <p className="eyebrow">
           <span /> LIBRARIAN WORKSPACE
         </p>
-        <AdminNav />
         <h1 className="admin-page-title">Borrow requests</h1>
         <p className="admin-page-intro">
           Review requests, set due dates, record loans and returns. Fines are

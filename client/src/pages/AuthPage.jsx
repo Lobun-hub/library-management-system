@@ -118,6 +118,13 @@ function AuthPage({ mode }) {
           </button>
         </form>
 
+        {!isRegister && (
+          <p className="account-switch">
+            Forgot your password?{' '}
+            <Link to="/forgot-password">Reset it</Link>
+          </p>
+        )}
+
         <p className="account-switch">
           {isRegister ? 'Already have an account?' : 'New to the library?'}{' '}
           <Link state={location.state} to={isRegister ? '/login' : '/register'}>

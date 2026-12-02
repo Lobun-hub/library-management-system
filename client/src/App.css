@@ -8,6 +8,41 @@
   --serif: 'Playfair Display', Georgia, serif;
 }
 
+.dark {
+  --ink: #e7edf5;
+  --ink-soft: #aab8ca;
+  --paper: #0e1726;
+  --paper-deep: #162235;
+  --line: #2b3b50;
+  --orange: #f0a36f;
+}
+
+.dark .catalog-hero {
+  background: var(--paper-deep);
+}
+
+.dark .eyebrow,
+.dark .hero-description,
+.dark .section-description,
+.dark .catalog-stamp,
+.dark .search-field > svg {
+  color: var(--ink-soft);
+}
+
+.dark .hero-copy h1 em,
+.dark .not-found-page h1 em {
+  color: var(--orange);
+}
+
+.dark .search-field {
+  border-color: var(--line);
+  background: var(--paper);
+}
+
+.dark .search-field input {
+  color: var(--ink);
+}
+
 .app-shell {
   overflow: hidden;
 }
@@ -1642,6 +1677,7 @@
 
 .admin-book-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
@@ -1676,6 +1712,189 @@
   gap: 5px;
   padding: 0 9px;
   font-size: 9px;
+}
+
+.digital-media-admin {
+  display: grid;
+  flex: 1 0 100%;
+  gap: 18px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+}
+
+.digital-media-form {
+  display: grid;
+  gap: 11px;
+}
+
+.digital-media-form h4,
+.digital-media-admin-list h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.digital-media-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.digital-media-form input {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.digital-media-form .button {
+  justify-self: start;
+}
+
+.digital-media-admin-list {
+  display: grid;
+  gap: 8px;
+}
+
+.digital-media-admin-list > p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.digital-media-admin-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.digital-media-admin-item > div {
+  display: grid;
+  gap: 4px;
+}
+
+.digital-media-admin-item strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.digital-media-admin-item span {
+  color: var(--ink-soft);
+  font-size: 10px;
+}
+
+.digital-media-admin-item .button {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 10px;
+}
+
+.digital-media-retry {
+  margin-left: 8px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.book-digital-media {
+  display: grid;
+  gap: 14px;
+  margin: 24px 0 4px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-deep) 46%, transparent);
+}
+
+.digital-media-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.digital-media-heading .eyebrow {
+  margin: 0 0 4px;
+}
+
+.digital-media-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 20px;
+}
+
+.digital-media-heading .button,
+.digital-media-options .button {
+  min-height: 34px;
+  padding: 0 11px;
+  font-size: 10px;
+}
+
+.digital-media-options {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.digital-media-options li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.digital-media-options li > div {
+  display: grid;
+  gap: 4px;
+}
+
+.digital-media-options strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.digital-media-options span {
+  color: var(--ink-soft);
+  font-size: 10px;
+}
+
+.digital-media-reader {
+  width: 100%;
+  height: min(70vh, 760px);
+  border: 1px solid var(--line);
+  background: white;
+}
+
+.digital-media-player {
+  display: grid;
+  gap: 8px;
+}
+
+.digital-media-player p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.digital-media-player audio {
+  width: 100%;
 }
 
 .admin-record-list {

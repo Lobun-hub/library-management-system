@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { BooksModule } from './books/books.module.js';
 import { BookingsModule } from './bookings/bookings.module.js';
 import { BorrowRequestsModule } from './borrow-requests/borrow-requests.module.js';
+import { DigitalMediaModule } from './digital-media/digital-media.module.js';
 import { GenresModule } from './genres/genres.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { UsersModule } from './users/users.module.js';
@@ -19,6 +20,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     BooksModule,
     BookingsModule,
     BorrowRequestsModule,
+    DigitalMediaModule,
     GenresModule,
     UsersModule,
     // Distributed tracing, auto-correlated logs, request/job metrics, error

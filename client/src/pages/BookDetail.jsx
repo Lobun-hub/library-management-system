@@ -25,6 +25,17 @@ function BookDetail() {
   });
   const [borrowError, setBorrowError] = useState('');
   const [borrowing, setBorrowing] = useState(false);
+  const [mediaResult, setMediaResult] = useState({
+    bookId: '',
+    items: [],
+    error: '',
+  });
+  const [activeMedia, setActiveMedia] = useState(null);
+  const [mediaLoadingId, setMediaLoadingId] = useState('');
+  const [mediaAccessError, setMediaAccessError] = useState({
+    bookId: '',
+    message: '',
+  });
   const requestKey = `${id}\u0000${retry}`;
   const loading = result.key !== requestKey;
   const book = loading ? null : result.book;
@@ -35,6 +46,18 @@ function BookDetail() {
   const activeBorrowing =
     activeBorrowingResult.key === borrowingKey
       ? activeBorrowingResult.borrowing
+      : null;
+  const currentMediaResult =
+    mediaResult.bookId === book?.id ? mediaResult : null;
+  const digitalMedia = currentMediaResult?.items || [];
+  const mediaError =
+    currentMediaResult?.error ||
+    (mediaAccessError.bookId === book?.id ? mediaAccessError.message : '');
+  const currentActiveMedia =
+    user &&
+    activeMedia?.bookId === book?.id &&
+    activeMedia.userId === user.id
+      ? activeMedia
       : null;
 
   useEffect(() => {
@@ -99,6 +122,55 @@ function BookDetail() {
 
     return () => controller.abort();
   }, [id, retry, requestKey]);
+
+  useEffect(() => {
+    if (!book?.id) {
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    api
+      .get(`/books/${encodeURIComponent(book.id)}/digital-media`, {
+        signal: controller.signal,
+      })
+      .then(({ data }) =>
+        setMediaResult({ bookId: book.id, items: data, error: '' }),
+      )
+      .catch((requestError) => {
+        if (!controller.signal.aborted) {
+          setMediaResult({
+            bookId: book.id,
+            items: [],
+            error: getErrorMessage(requestError),
+          });
+        }
+      });
+
+    return () => controller.abort();
+  }, [book?.id]);
+
+  async function openDigitalMedia(asset) {
+    setMediaLoadingId(asset.id);
+    setMediaAccessError({ bookId: book.id, message: '' });
+    try {
+      const { data } = await api.get(
+        `/books/${encodeURIComponent(book.id)}/digital-media/${encodeURIComponent(asset.id)}/access`,
+      );
+      setActiveMedia({
+        ...data.asset,
+        bookId: book.id,
+        userId: user.id,
+        url: data.url,
+      });
+    } catch (requestError) {
+      setMediaAccessError({
+        bookId: book.id,
+        message: getErrorMessage(requestError),
+      });
+    } finally {
+      setMediaLoadingId('');
+    }
+  }
 
   return (
     <section className="detail-section">
@@ -173,6 +245,85 @@ function BookDetail() {
                   </dd>
                 </div>
               </dl>
+
+              {(digitalMedia.length > 0 || mediaError) && (
+                <section className="book-digital-media" aria-labelledby="digital-editions-title">
+                  <div className="digital-media-heading">
+                    <div>
+                      <p className="eyebrow">READ OR LISTEN</p>
+                      <h2 id="digital-editions-title">Digital editions</h2>
+                    </div>
+                    {currentActiveMedia && (
+                      <button
+                        className="button button-outline"
+                        onClick={() => setActiveMedia(null)}
+                        type="button"
+                      >
+                        Close
+                      </button>
+                    )}
+                  </div>
+                  {mediaError && (
+                    <p className="form-message form-error" role="alert">
+                      {mediaError}
+                    </p>
+                  )}
+                  <ul className="digital-media-options">
+                    {digitalMedia.map((asset) => (
+                      <li key={asset.id}>
+                        <div>
+                          <strong>{asset.title}</strong>
+                          <span>
+                            {asset.kind === 'EBOOK' ? 'PDF e-book' : 'MP3 audiobook'}
+                          </span>
+                        </div>
+                        {user ? (
+                          <button
+                            className="button button-outline"
+                            disabled={mediaLoadingId === asset.id}
+                            onClick={() => openDigitalMedia(asset)}
+                            type="button"
+                          >
+                            {mediaLoadingId === asset.id
+                              ? 'Opening…'
+                              : asset.kind === 'EBOOK'
+                                ? 'Read'
+                                : 'Listen'}
+                          </button>
+                        ) : (
+                          <Link
+                            className="button button-outline"
+                            state={{ from: location }}
+                            to="/login"
+                          >
+                            Sign in
+                          </Link>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  {currentActiveMedia?.kind === 'EBOOK' && (
+                    <iframe
+                      className="digital-media-reader"
+                      referrerPolicy="no-referrer"
+                      src={currentActiveMedia.url}
+                      title={`${currentActiveMedia.title} PDF reader`}
+                    />
+                  )}
+                  {currentActiveMedia?.kind === 'AUDIOBOOK' && (
+                    <div className="digital-media-player">
+                      <p>{currentActiveMedia.title}</p>
+                      <audio controls preload="metadata">
+                        <source
+                          src={currentActiveMedia.url}
+                          type={currentActiveMedia.mimeType}
+                        />
+                        Your browser does not support audio playback.
+                      </audio>
+                    </div>
+                  )}
+                </section>
+              )}
 
               {user?.role === 'PATRON' ? (
                 <>

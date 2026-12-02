@@ -25,7 +25,7 @@ export function getErrorMessage(error) {
       return message;
     }
     if (!error.response) {
-      return `The API could not be reached at ${baseURL}. Check that the NestJS server is running.`;
+      return `No response from the API at ${baseURL}. Check that the NestJS server is running, VITE_API_URL is correct, and CORS permits this client origin.`;
     }
   }
 

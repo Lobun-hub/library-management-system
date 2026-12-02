@@ -26,18 +26,37 @@ enum BookingStatus {
   CANCELLED
 }
 
+enum DigitalMediaKind {
+  EBOOK
+  AUDIOBOOK
+}
+
 model User {
-  id               String            @id @default(cuid())
-  name             String
-  email            String            @unique
-  password         String?
-  role             Role              @default(PATRON)
-  createdAt        DateTime          @default(now())
-  reviews          Review[]
-  readingListItems ReadingListItem[]
-  borrowings       Borrowing[]
-  borrowRequests   BorrowRequest[]
-  bookings         Booking[]
+  id                  String               @id @default(cuid())
+  name                String
+  email               String               @unique
+  password            String?
+  role                Role                 @default(PATRON)
+  createdAt           DateTime             @default(now())
+  reviews             Review[]
+  readingListItems    ReadingListItem[]
+  borrowings          Borrowing[]
+  borrowRequests      BorrowRequest[]
+  bookings            Booking[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model Genre {
@@ -63,8 +82,23 @@ model Book {
   readingListItems ReadingListItem[]
   borrowings       Borrowing[]
   borrowRequests   BorrowRequest[]
+  digitalMedia     DigitalMediaAsset[]
 
   @@index([genreId])
+}
+
+model DigitalMediaAsset {
+  id          String           @id @default(cuid())
+  bookId      String
+  title       String
+  kind        DigitalMediaKind
+  mimeType    String
+  storagePath String           @unique
+  sizeBytes   Int
+  createdAt   DateTime         @default(now())
+  book        Book             @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@index([bookId, createdAt])
 }
 
 model ReadingListItem {

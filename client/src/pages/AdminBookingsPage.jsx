@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import AdminNav from '../components/AdminNav.jsx';
 import { api, getErrorMessage } from '../api.js';
 
 function dateLabel(value) {
@@ -75,7 +74,6 @@ function AdminBookingsPage() {
         <p className="eyebrow">
           <span /> LIBRARIAN WORKSPACE
         </p>
-        <AdminNav />
         <h1 className="admin-page-title">Study space bookings</h1>
         <p className="admin-page-intro">
           Review reservations and cancel confirmed bookings when plans change.

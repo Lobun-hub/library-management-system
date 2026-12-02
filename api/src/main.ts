@@ -18,6 +18,12 @@ async function bootstrap() {
   const allowedOrigins = process.env.CORS_ORIGIN?.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
+  const defaultDevelopmentOrigins = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:5174',
+    'http://127.0.0.1:5174',
+  ];
   if (
     process.env.NODE_ENV === 'production' &&
     (!allowedOrigins?.length || allowedOrigins.includes('*'))
@@ -29,7 +35,7 @@ async function bootstrap() {
   app.enableCors({
     origin: allowedOrigins?.length
       ? allowedOrigins
-      : ['http://localhost:5173', 'http://127.0.0.1:5173'],
+      : defaultDevelopmentOrigins,
   });
 
   const port = Number(process.env.PORT ?? 3000);

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import AdminNav from '../components/AdminNav.jsx';
 import { api, getErrorMessage } from '../api.js';
+import BookMediaManager from '../components/BookMediaManager.jsx';
 
 const emptyForm = {
   title: '',
@@ -21,6 +21,7 @@ function AdminBooksPage() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [retry, setRetry] = useState(0);
+  const [mediaBookId, setMediaBookId] = useState('');
 
   const loadData = useCallback(async (signal) => {
     const [bookResponse, genreResponse] = await Promise.all([
@@ -127,7 +128,6 @@ function AdminBooksPage() {
         <p className="eyebrow">
           <span /> LIBRARIAN WORKSPACE
         </p>
-        <AdminNav />
         <h1 className="admin-page-title">Manage the catalog</h1>
         {error && (
           <p className="form-message form-error" role="alert">
@@ -259,6 +259,18 @@ function AdminBooksPage() {
                   </div>
                   <div className="admin-row-actions">
                     <button
+                      aria-expanded={mediaBookId === book.id}
+                      className="button button-outline"
+                      onClick={() =>
+                        setMediaBookId((current) =>
+                          current === book.id ? '' : book.id,
+                        )
+                      }
+                      type="button"
+                    >
+                      Digital editions
+                    </button>
+                    <button
                       className="button button-outline"
                       onClick={() => editBook(book)}
                       type="button"
@@ -273,6 +285,9 @@ function AdminBooksPage() {
                       Delete
                     </button>
                   </div>
+                  {mediaBookId === book.id && (
+                    <BookMediaManager book={book} />
+                  )}
                 </article>
               ))
             )}
