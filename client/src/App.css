@@ -1072,7 +1072,7 @@
 }
 
 .button-light {
-  color: var(--ink);
+  color: #18342c;
   background: #f4f0e5;
 }
 
@@ -1385,7 +1385,7 @@
 .collection-heading p {
   margin: 0;
   color: #748178;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -1399,7 +1399,7 @@
   display: grid;
   gap: 7px;
   color: #50665c;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -1413,7 +1413,7 @@
   border-radius: 2px;
   color: var(--ink);
   background: #fffefa;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .app-form textarea {
@@ -1429,7 +1429,9 @@
 
 .app-form .button {
   justify-self: start;
+  min-height: 42px;
   margin-top: 3px;
+  font-size: 12px;
 }
 
 .form-row {
@@ -1440,7 +1442,7 @@
 
 .form-message {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -1459,12 +1461,70 @@
 .account-switch {
   margin: 22px 0 0;
   color: #7a877e;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .account-switch a {
   color: #8b5a3b;
   font-weight: 700;
+}
+
+.dark .account-panel {
+  border-color: var(--line);
+  background: var(--paper-deep);
+}
+
+.dark .account-intro,
+.dark .account-switch {
+  color: var(--ink-soft);
+}
+
+.dark .account-switch a {
+  color: var(--orange);
+}
+
+.dark .app-form label {
+  color: var(--ink-soft);
+}
+
+.dark .app-form input,
+.dark .app-form select,
+.dark .app-form textarea {
+  border-color: var(--line);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.dark .app-form select {
+  color-scheme: dark;
+}
+
+.dark .form-error {
+  color: #fca5a5;
+}
+
+.dark .form-success {
+  border-color: #315a46;
+  color: #b7e2c5;
+  background: #15291f;
+}
+
+.dark .button-dark {
+  color: #18342c;
+  background: var(--orange);
+}
+
+.dark .button-dark:hover:not(:disabled) {
+  background: #e89361;
+}
+
+.dark .button-outline {
+  border-color: var(--line);
+}
+
+.dark .button-outline:hover:not(:disabled) {
+  border-color: var(--ink-soft);
+  background: var(--paper-deep);
 }
 
 .collection-inner {
