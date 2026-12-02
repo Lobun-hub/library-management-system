@@ -3,17 +3,47 @@
 A full-stack library application for discovering books, managing patron
 accounts, processing borrow requests, and reserving study spaces.
 
+## Live deployment
+
+- **Client:** [Lobun Library on Vercel](https://library-management-system-sand-kappa-63.vercel.app/)
+- **API:** [NestJS API on Render](https://library-management-system-1-btd8.onrender.com/)
+- **API health:** [Production health check](https://library-management-system-1-btd8.onrender.com/health)
+
+The health endpoint currently returns `{"status":"ok"}`.
+
 ## What it includes
 
 - Searchable, filterable book and genre catalog.
 - ISBN-matched book covers from Open Library, with designed covers as a fallback.
 - Patron registration, login, profile, and reading list.
+- Password recovery using expiring, single-use reset tokens (SMTP configuration
+  is required to deliver email in production).
 - Borrow requests with librarian status updates and server-calculated late
   fines.
-- Study-space bookings with backend overlap checks.
-- Librarian pages for request approval, lending, returns, and booking
-  cancellation, alongside catalog administration.
+- Study-space bookings with backend overlap checks and a visual, navigable
+  weekly calendar for librarians.
+- Librarian pages for request approval, lending, returns, booking
+  cancellation, and catalog administration.
+- Private PDF e-books and MP3 audiobooks served through short-lived Supabase
+  Storage signed URLs.
 - PostgreSQL persistence through Prisma, with a NestJS API and React client.
+
+## Capstone advanced feature
+
+The weekly booking calendar groups confirmed and cancelled reservations by
+day, highlights the current day, and lets librarians move between weeks and
+cancel confirmed bookings from the schedule. It uses the existing
+`GET /admin/bookings` and `PATCH /admin/bookings/:id/cancel` API contracts.
+
+## Screenshots
+
+### Catalog
+
+![Production catalog screenshot](docs/screenshots/catalog.png)
+
+### Book details
+
+![Production book detail screenshot](docs/screenshots/book-detail.png)
 
 ## Book covers
 
@@ -30,9 +60,10 @@ links to Open Library as a courtesy.
 ## Technology
 
 - Node.js 24 (verified with Node 24.12)
-- React 19, Vite 8, React Router, and Axios
+- React 19, Vite 8, React Router, Tailwind CSS 4, TanStack Query, and Axios
 - NestJS 12, TypeScript, and Vitest
 - PostgreSQL and Prisma ORM 7
+- Supabase PostgreSQL and private Storage for optional digital editions
 
 ## Run locally
 
@@ -95,8 +126,13 @@ npm run check
 ```
 
 Individual commands are available as `npm run lint`, `npm test`, and
-`npm run build`. API unit tests run with Vitest; client interaction tests use
-Vitest, jsdom, and Testing Library.
+`npm run build`. API unit tests and e2e tests run with Vitest; client
+interaction tests use Vitest, jsdom, and Testing Library. Run the API e2e
+suite independently with:
+
+```powershell
+npm run test:e2e --prefix api
+```
 
 ## Main API routes
 
@@ -117,4 +153,5 @@ accepted from the registration request.
 - [Deployment plan and release checklist](docs/DEPLOYMENT.md)
 - [Operations and maintenance](docs/OPERATIONS.md)
 - [Contribution and verification guide](CONTRIBUTING.md)
+- [Individual contribution log](CONTRIBUTIONS.md)
 - [API/Postman collection](docs/postman_collection.json)

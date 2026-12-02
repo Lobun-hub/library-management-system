@@ -1353,6 +1353,10 @@
   margin-left: 9px;
 }
 
+.detail-browse + .detail-browse {
+  margin-left: 9px;
+}
+
 .account-page,
 .collection-page {
   min-height: calc(100vh - 149px);
@@ -2358,6 +2362,10 @@
   }
 
   .detail-reading-list + .detail-browse {
+    margin-left: 0;
+  }
+
+  .detail-browse + .detail-browse {
     margin-left: 0;
   }
 
