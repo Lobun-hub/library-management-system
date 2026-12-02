@@ -24,6 +24,10 @@ npm run db:generate
 npm run build
 ```
 
+`npm run build:api` invokes Prisma Client generation before `nest build`.
+Nest compiles the API to `api/dist/main.js`; the production start script runs
+that JavaScript with Node rather than starting TypeScript directly.
+
 Deploy `client/dist` to a static host. Set the build-time variable
 `VITE_API_URL` to the public API origin and rebuild whenever it changes.
 
@@ -47,13 +51,46 @@ The API's `GET /health` endpoint includes a database query and can be used as a
 readiness check. Configure the platform to stop routing traffic when it fails.
 The service handles termination signals and closes Prisma connections.
 
+## Example host configuration
+
+These settings assume the API service runs from the repository root and the
+React app is a separate static deployment.
+
+### Render API
+
+- **Root directory:** repository root
+- **Build command:**
+
+  ```sh
+  npm ci && npm ci --prefix api && npm run build:api
+  ```
+
+- **Pre-deploy command:** `npm run db:migrate`
+- **Start command:** `npm run start:prod --prefix api`
+
+The API build script generates Prisma Client before compiling. The pre-deploy
+command runs the checked-in migrations once for the release; do not put it in
+the start command when the platform may start multiple replicas.
+
+### Vercel client
+
+- **Root directory:** `client`
+- **Build command:** `npm run build`
+- **Output directory:** `dist`
+- **Environment variable:** `VITE_API_URL=https://your-api.example.com`
+
+Set the API's `CORS_ORIGIN` to the exact deployed client origin, for example
+`https://your-project.vercel.app`. Add each preview or custom domain that
+should be allowed; do not use `*` in production.
+
 ## Release procedure
 
 1. Require CI (`npm run check`) to pass for the release commit.
 2. Back up the target database and verify the backup is restorable.
 3. Review the migration SQL. Apply it once as a release step with
-   `npm run db:migrate`; do not run migrations independently on every API
-   replica.
+   `npm run db:migrate` (Prisma `migrate deploy`); do not run migrations
+   independently on every API replica. `npm run db:migrate:dev` wraps
+   `migrate dev` and is for local schema development only.
 4. Deploy the API, verify `/health`, and smoke-test public catalog reads and
    authenticated routes in staging.
 5. Deploy the static client with the correct `VITE_API_URL` and exact CORS
