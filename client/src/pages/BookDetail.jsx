@@ -55,7 +55,9 @@ function BookDetail() {
     (mediaAccessError.bookId === book?.id ? mediaAccessError.message : '');
   const currentActiveMedia =
     user &&
-    activeMedia?.bookId === book?.id &&
+    book &&
+    activeMedia &&
+    activeMedia.bookId === book.id &&
     activeMedia.userId === user.id
       ? activeMedia
       : null;
