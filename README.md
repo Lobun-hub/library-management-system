@@ -66,6 +66,10 @@ cancel confirmed bookings from the schedule. It uses the existing
 
 ![Production sign-in screenshot](docs/screenshots/login.png)
 
+### Robert Greene search results
+
+![Catalog search results for Robert Greene](docs/screenshots/robert-greene-search.png)
+
 ## Book covers
 
 The client requests medium-sized covers for catalog cards and large covers
