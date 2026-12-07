@@ -13,7 +13,7 @@ configuration, release procedure, and deployment issues resolved.
 | API health | <https://library-management-system-1-btd8.onrender.com/health> | Returns `{"status":"ok"}` |
 
 The production client is connected to the repository through Vercel. The API
-health endpoint and client route were checked on 2026-12-02. Production
+health endpoint and client route were checked on 2026-12-07. Production
 migrations have been applied to Supabase PostgreSQL.
 
 ## Environments

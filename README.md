@@ -3,6 +3,19 @@
 A full-stack library application for discovering books, managing patron
 accounts, processing borrow requests, and reserving study spaces.
 
+## Project links
+
+- **GitHub repository:** [Lobun Library Management System](https://github.com/Lobun-hub/library-management-system)
+- **Commit history:** [Repository commits](https://github.com/Lobun-hub/library-management-system/commits/main/)
+- **Contributor record:** [Individual contribution log](CONTRIBUTIONS.md).
+  Francis Lobun completed the project as an individual contributor; AI coding
+  assistance is disclosed in the log.
+- **Live frontend:** [Lobun Library on Vercel](https://library-management-system-sand-kappa-63.vercel.app/)
+- **Live backend:** [NestJS API on Render](https://library-management-system-1-btd8.onrender.com/)
+- **Backend health check:** [Production health endpoint](https://library-management-system-1-btd8.onrender.com/health)
+
+Production frontend and API health were last verified on December 7, 2026.
+
 ## Live deployment
 
 - **Client:** [Lobun Library on Vercel](https://library-management-system-sand-kappa-63.vercel.app/)
@@ -44,6 +57,14 @@ cancel confirmed bookings from the schedule. It uses the existing
 ### Book details
 
 ![Production book detail screenshot](docs/screenshots/book-detail.png)
+
+### Create account
+
+![Production account registration screenshot](docs/screenshots/registration.png)
+
+### Sign in
+
+![Production sign-in screenshot](docs/screenshots/login.png)
 
 ## Book covers
 
@@ -133,6 +154,14 @@ suite independently with:
 ```powershell
 npm run test:e2e --prefix api
 ```
+
+The riskiest behavior has focused coverage: API unit tests exercise booking
+time validation and overlap conflicts, borrow-request rules and server-side
+fine calculation, and authorization boundaries. API e2e tests send HTTP
+requests through the Nest application to verify authentication and patron /
+librarian role enforcement, as well as rejection of an overlapping booking.
+Client interaction tests cover important patron and librarian page states,
+including reading lists, password recovery, borrow requests, and bookings.
 
 ## Main API routes
 
